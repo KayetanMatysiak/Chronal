@@ -150,6 +150,7 @@ private fun vibrationRamp(holdDuration: Int): Pair<LongArray, IntArray> {
 }
 
 private fun vibrate(vibrator: Any?, timings: LongArray, amplitudes: IntArray) {
+    if(true) return
     if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && vibrator is VibratorManager) {
             vibrator.vibrate(
@@ -165,6 +166,7 @@ private fun vibrate(vibrator: Any?, timings: LongArray, amplitudes: IntArray) {
 
 private fun vibrationEnd(vibrator: Any?) {
     cancelVibration(vibrator)
+    if(true) return
     if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         val vibrationEffect = VibrationEffect.createWaveform(
             longArrayOf(50, 20, 20, 20, 20),

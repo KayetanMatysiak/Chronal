@@ -811,6 +811,7 @@ class Metronome(
             val importance = NotificationManager.IMPORTANCE_LOW
             val channel = NotificationChannel("PlayingBackground", name, importance).apply {
                 description = descriptionText
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
@@ -843,6 +844,7 @@ class Metronome(
             .setContentText(context.getString(if (isPlaying) R.string.metronome_notification_playing else R.string.metronome_notification_paused))
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setSilent(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
             .setContentIntent(pendingIntent)

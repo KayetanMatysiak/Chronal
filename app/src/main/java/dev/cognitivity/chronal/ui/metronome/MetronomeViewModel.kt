@@ -128,8 +128,9 @@ class MetronomeViewModel: ViewModel() {
             Settings.METRONOME_CONFIG.save()
         }
 
-        if(!vibrate) return
+        return
 
+        @Suppress("UNREACHABLE_CODE")
         if(newValue <= ClickTrack.MIN_BPM || newValue >= ClickTrack.MAX_BPM) {
             if(System.currentTimeMillis() - lastVibration < 100) return
             lastVibration = System.currentTimeMillis()

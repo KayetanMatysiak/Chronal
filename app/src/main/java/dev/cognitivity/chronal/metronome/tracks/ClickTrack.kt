@@ -126,25 +126,8 @@ class ClickTrack(
         _editEvents.tryEmit(rhythm)
     }
 
+    @Suppress("UNUSED_PARAMETER")
     fun vibrate(beat: Beat) {
-        if(!this.vibrate || beat.duration < 0f) return
-
-        val strong = if(soundPack.type == SoundType.ATONAL) beat.pitch == 0 else false
-
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val vibration = if(strong) {
-                VibrationEffect.createOneShot(10, 255)
-            } else {
-                VibrationEffect.createOneShot(3, 255)
-            }
-
-            val vibratorManager = ChronalApp.getInstance().getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
-            vibratorManager.vibrate(CombinedVibration.createParallel(vibration))
-        } else {
-            val milliseconds = if(strong) 10L else 3L
-
-            val vibrator = ChronalApp.getInstance().getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-            vibrator.vibrate(milliseconds)
-        }
+        // Vibrations are disabled
     }
 }
