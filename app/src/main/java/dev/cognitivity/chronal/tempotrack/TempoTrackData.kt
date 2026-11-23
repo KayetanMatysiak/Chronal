@@ -64,8 +64,16 @@ data class TempoTrackData(
     val countInEnabled: Boolean = true,
     val countInSoundPackId: String? = null,
     val bpmOffset: Float = 0f,
+    val loopEnabled: Boolean = false,
+    val loopStartSection: Int = 0,
+    val loopEndSection: Int? = null,
 ) {
     val totalBars get() = sections.sumOf { it.bars }
+    val loopRange: IntRange get() {
+        val start = loopStartSection.coerceIn(0, sections.lastIndex)
+        val end = (loopEndSection ?: sections.lastIndex).coerceIn(start, sections.lastIndex)
+        return start..end
+    }
 
     fun toJson() = JsonObject().apply {
         addProperty("id", id)
@@ -74,6 +82,9 @@ data class TempoTrackData(
         addProperty("countInEnabled", countInEnabled)
         countInSoundPackId?.let { addProperty("countInSoundPackId", it) }
         addProperty("bpmOffset", bpmOffset)
+        addProperty("loopEnabled", loopEnabled)
+        addProperty("loopStartSection", loopStartSection)
+        loopEndSection?.let { addProperty("loopEndSection", it) }
     }
 
     companion object {
@@ -88,6 +99,9 @@ data class TempoTrackData(
             countInEnabled = json.get("countInEnabled")?.asBoolean ?: true,
             countInSoundPackId = json.get("countInSoundPackId")?.takeIf { !it.isJsonNull }?.asString,
             bpmOffset = json.get("bpmOffset")?.asFloat ?: 0f,
+            loopEnabled = json.get("loopEnabled")?.asBoolean ?: false,
+            loopStartSection = json.get("loopStartSection")?.asInt ?: 0,
+            loopEndSection = json.get("loopEndSection")?.takeIf { !it.isJsonNull }?.asInt,
         )
     }
 }

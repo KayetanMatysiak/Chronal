@@ -39,24 +39,33 @@ class PlanBeat(
     val isCountIn get() = countInBeat > 0
 }
 
-class TempoPlan(val trackId: String, val beats: List<PlanBeat>, val totalBars: Int) {
+class TempoPlan(val trackId: String, val beats: List<PlanBeat>, val totalBars: Int, val loopStartIndex: Int? = null) {
     val packs: List<SoundPack> get() = beats.map { it.pack }.distinct()
+
+    fun nextBeatIndex(index: Int): Int =
+        if (index + 1 >= beats.size && loopStartIndex != null) loopStartIndex else index + 1
 
     companion object {
         fun from(track: TempoTrackData, defaultPack: SoundPack): TempoPlan {
             fun pack(id: String?) = SoundPack.byId(id) ?: defaultPack
             val beats = ArrayList<PlanBeat>()
+            val range = if (track.loopEnabled) track.loopRange else track.sections.indices
 
             if (track.countInEnabled) {
-                val first = track.sections.first()
+                val first = track.sections[range.first]
                 val countPack = pack(track.countInSoundPackId)
                 repeat(TempoTrackData.COUNT_IN_BEATS) {
-                    beats.add(PlanBeat(1.0, first.bpm, if (it == 0) 0 else 1, countPack, 0, 0, it + 1, it + 1))
+                    beats.add(PlanBeat(1.0, first.bpm, if (it == 0) 0 else 1, countPack, range.first, 0, it + 1, it + 1))
                 }
             }
 
+            val loopStart = if (track.loopEnabled) beats.size else null
             var bar = 0
             track.sections.forEachIndexed { sectionIndex, section ->
+                if (sectionIndex !in range) {
+                    bar += section.bars
+                    return@forEachIndexed
+                }
                 val rhythm = SimpleRhythm(section.timeSignature, section.timeSignature.second, section.accent.id).asRhythm()
                 val sectionPack = pack(section.soundPackId)
                 val barBeats = ArrayList<Pair<Double, Int>>()
@@ -73,7 +82,7 @@ class TempoPlan(val trackId: String, val beats: List<PlanBeat>, val totalBars: I
                     }
                 }
             }
-            return TempoPlan(track.id, beats, bar)
+            return TempoPlan(track.id, beats, bar, loopStart)
         }
     }
 }

@@ -32,7 +32,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -46,6 +48,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -76,12 +79,18 @@ import dev.cognitivity.chronal.tempotrack.TempoTrackData
 
 @Composable
 fun TempoTrackPageMain(padding: PaddingValues, viewModel: TempoTrackViewModel) {
+    MidiNoticeDialog(viewModel)
     Column(Modifier.fillMaxSize().padding(padding).padding(16.dp)) {
+        if (viewModel.midiBusy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         when (val screen = viewModel.screen) {
             is TempoTrackScreen.List -> TrackList(viewModel)
             is TempoTrackScreen.Player -> {
                 val track = viewModel.tracks.find { it.id == screen.id }
-                if (track == null) viewModel.show(TempoTrackScreen.List) else TrackPlayer(viewModel, track)
+                if (track == null) viewModel.show(TempoTrackScreen.List) else {
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                        TrackPlayer(viewModel, track)
+                    }
+                }
             }
             is TempoTrackScreen.Editor -> TrackEditor(
                 initial = screen.track,
@@ -106,19 +115,20 @@ private fun ColumnScope.TrackList(viewModel: TempoTrackViewModel) {
         Text(stringResource(R.string.page_tempo_track), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
         Button(onClick = {
             viewModel.show(TempoTrackScreen.Editor(TempoTrackData(name = defaultName), isNew = true))
-        }) {
+        }, enabled = !viewModel.midiBusy) {
             Icon(Icons.Default.Add, contentDescription = null)
             Text(stringResource(R.string.tempo_track_new))
         }
     }
-    Spacer(Modifier.height(16.dp))
+    ImportMidiButton(viewModel)
+    Spacer(Modifier.height(8.dp))
 
     if (viewModel.tracks.isEmpty()) {
         Text(stringResource(R.string.tempo_track_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items(viewModel.tracks, key = { it.id }) { track ->
-            Card(onClick = { viewModel.show(TempoTrackScreen.Player(track.id)) }, modifier = Modifier.fillMaxWidth()) {
+            Card(onClick = { viewModel.show(TempoTrackScreen.Player(track.id)) }, enabled = !viewModel.midiBusy, modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(track.name, style = MaterialTheme.typography.titleMedium)
@@ -127,10 +137,10 @@ private fun ColumnScope.TrackList(viewModel: TempoTrackViewModel) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    IconButton(onClick = { viewModel.show(TempoTrackScreen.Editor(track, isNew = false)) }) {
+                    IconButton(onClick = { viewModel.show(TempoTrackScreen.Editor(track, isNew = false)) }, enabled = !viewModel.midiBusy) {
                         Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.tempo_track_edit))
                     }
-                    IconButton(onClick = { deleting = track }) {
+                    IconButton(onClick = { deleting = track }, enabled = !viewModel.midiBusy) {
                         Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.tempo_track_delete))
                     }
                 }
@@ -157,8 +167,8 @@ private fun ColumnScope.TrackPlayer(viewModel: TempoTrackViewModel, track: Tempo
     val metronome = ChronalApp.getInstance().metronome
     val position by metronome.planPosition.collectAsState()
     val playingNow by metronome.playingFlow.collectAsState()
-    val playing = playingNow && position.active
-    var showOffsetDialog by remember { mutableStateOf(false) }
+    val playing = playingNow && metronome.activePlan?.trackId == track.id
+    var showOffsetDialog by remember(track.id) { mutableStateOf(false) }
 
     if (showOffsetDialog) {
         var text by remember { mutableStateOf(formatBpm(track.bpmOffset)) }
@@ -199,8 +209,45 @@ private fun ColumnScope.TrackPlayer(viewModel: TempoTrackViewModel, track: Tempo
         }) { Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.tempo_track_edit)) }
     }
 
+    ExportMidiButton(viewModel, track)
+
+    Card(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.tempo_track_loop), modifier = Modifier.weight(1f))
+                Switch(
+                    checked = track.loopEnabled,
+                    onCheckedChange = { viewModel.save(track.copy(loopEnabled = it)) },
+                    enabled = !playing
+                )
+            }
+            if (track.loopEnabled) {
+                val range = track.loopRange
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Picker(
+                        stringResource(R.string.tempo_track_loop_from), (range.first + 1).toString(),
+                        track.sections.indices.map { (it + 1).toString() to it },
+                        { start -> viewModel.save(track.copy(loopStartSection = start, loopEndSection = maxOf(start, range.last))) },
+                        Modifier.weight(1f), enabled = !playing
+                    )
+                    Picker(
+                        stringResource(R.string.tempo_track_loop_to), (range.last + 1).toString(),
+                        (range.first..track.sections.lastIndex).map { (it + 1).toString() to it },
+                        { end -> viewModel.save(track.copy(loopEndSection = end)) },
+                        Modifier.weight(1f), enabled = !playing
+                    )
+                }
+                Text(
+                    stringResource(if (playing) R.string.tempo_track_loop_stop_to_change else R.string.tempo_track_loop_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+
     Column(
-        modifier = Modifier.weight(1f).fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -217,7 +264,8 @@ private fun ColumnScope.TrackPlayer(viewModel: TempoTrackViewModel, track: Tempo
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
-            Text((track.sections.first().bpm + track.bpmOffset).coerceAtLeast(1f).toInt().toString(), fontSize = 96.sp, fontWeight = FontWeight.Bold)
+            val first = track.sections[if (track.loopEnabled) track.loopRange.first else 0]
+            Text((first.bpm + track.bpmOffset).coerceAtLeast(1f).toInt().toString(), fontSize = 96.sp, fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.tempo_track_summary, track.sections.size, track.totalBars), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -272,10 +320,10 @@ private fun SoundPicker(label: String, selectedId: String?, onSelect: (String?) 
 }
 
 @Composable
-private fun <T> Picker(label: String, selectedText: String, options: List<Pair<String, T>>, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
+private fun <T> Picker(label: String, selectedText: String, options: List<Pair<String, T>>, onSelect: (T) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     var expanded by remember { mutableStateOf(false) }
     Box(modifier) {
-        OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth(), enabled = enabled) {
             Text("$label: $selectedText", maxLines = 1)
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {

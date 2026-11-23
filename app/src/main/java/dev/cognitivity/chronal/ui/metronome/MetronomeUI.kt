@@ -44,6 +44,7 @@ import dev.cognitivity.chronal.activity.MainActivity
 import dev.cognitivity.chronal.ui.metronome.components.MetronomeDisplay
 import dev.cognitivity.chronal.ui.metronome.components.PlayButton
 import dev.cognitivity.chronal.ui.metronome.components.TempoControlsDialog
+import dev.cognitivity.chronal.ui.metronome.components.TapTempoButton
 import dev.cognitivity.chronal.ui.metronome.components.TimerDialog
 import dev.cognitivity.chronal.ui.metronome.components.TrackList
 import dev.cognitivity.chronal.ui.metronome.components.metronomeGestures
@@ -100,6 +101,7 @@ fun MetronomePageMain(mainActivity: MainActivity, viewModel: MetronomeViewModel,
                             .background(MaterialTheme.colorScheme.surface)
                     )
                     Spacer(Modifier.height(16.dp))
+                    TapTempoButton(onBpm = { viewModel.setBpm(it) }, modifier = Modifier.align(Alignment.CenterHorizontally))
                     PlayButton(mainActivity, viewModel,
                         onClick = {
                             viewModel.setPlaying(!playing)
@@ -129,6 +131,7 @@ fun MetronomePageMain(mainActivity: MainActivity, viewModel: MetronomeViewModel,
                         .padding(8.dp)
                 )
                 Spacer(Modifier.height(16.dp))
+                TapTempoButton(onBpm = { viewModel.setBpm(it) }, modifier = Modifier.align(Alignment.CenterHorizontally))
                 PlayButton(mainActivity, viewModel,
                     onClick = {
                         viewModel.setPlaying(!playing)

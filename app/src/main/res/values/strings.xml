@@ -619,4 +619,35 @@
 
     <string name="widget_tap_title">Tap tempo</string>
     <string name="widget_tap_description">Shortcut to access the Tap Tempo tool</string>
+    <string name="metronome_tap_tempo">Tap tempo</string>
+    <string name="tempo_track_loop">Loop sections</string>
+    <string name="tempo_track_loop_from">From section</string>
+    <string name="tempo_track_loop_to">To section</string>
+    <string name="tempo_track_loop_hint">Repeats the selected sections until stopped. Count-in plays once.</string>
+    <string name="tempo_track_loop_stop_to_change">Stop playback to change the loop.</string>
+    <string name="midi_title">MIDI tempo tracks</string>
+    <string name="midi_help">MIDI help</string>
+    <string name="midi_help_description">Import: export the full song as a MIDI file from your DAW with tempo and time signature data included, then select Import MIDI here. A new Chronal track is created; notes and instruments are ignored.\n\nSupported: Type 0/1 MIDI, PPQ timing, whole-bar tempo changes, and meters of 1–32 beats over 2, 4, 8 or 16. Tempo ramps and mid-bar changes are rejected, not rounded. Only a partial final bar is padded, with a notice.\n\nBPM uses the meter’s note value: 120 quarter notes per minute in 6/8 becomes 240 BPM in Chronal, with the same timing.\n\nExport: open a track and choose Export MIDI. The whole arrangement and current BPM adjustment are exported once, without count-in, practice loops, sounds or accents. Enable tempo-map import in your DAW.\n\nAbleton Live: enable the optional guide note on export, import in Arrangement View and accept the tempo-map prompt. Mute or delete the guide-note track. Live cannot export its arrangement tempo map through standard MIDI clip export.</string>
+    <string name="midi_import">Import MIDI</string>
+    <string name="midi_export">Export MIDI</string>
+    <string name="midi_export_description">Exports the entire track once as a Type 1 MIDI file, including the current BPM adjustment. Count-in, practice loops, sounds and accents are not exported.</string>
+    <string name="midi_guide_note">Include Ableton Live guide note</string>
+    <string name="midi_guide_note_description">Live needs MIDI notes spanning the tempo map to import it. This adds one quiet, sustained note on a separate track. Mute or delete that track in your DAW; it is not guaranteed to be silent.</string>
+    <string name="midi_import_success">Tempo track imported. Only tempo, meter and duration were imported; MIDI notes and instruments are not played. Count-in is off. BPM follows the time signature’s note value, so 6/8 at 120 quarter-note BPM appears as 240 BPM in Chronal.</string>
+    <string name="midi_import_padded">The file ended partway through a bar. The final section was extended to the next full bar.</string>
+    <string name="midi_import_default_tempo">No tempo was specified at the beginning of the file. The MIDI default of 120 quarter notes per minute was used until the first tempo event. Check that your DAW exported the tempo map.</string>
+    <string name="midi_import_default_meter">No time signature was specified at the beginning of the file. The MIDI default of 4/4 was used until the first meter event.</string>
+    <string name="midi_export_success">MIDI file saved. In your DAW, enable importing the MIDI file’s tempo and time signature map.</string>
+    <string name="midi_import_failed">The MIDI file was not imported. Existing tracks were not changed.</string>
+    <string name="midi_export_failed">Could not export the MIDI file.</string>
+    <string name="midi_export_retry">The export was interrupted. Please try exporting again.</string>
+    <string name="midi_error_invalid">This is not a valid, complete Standard MIDI File (.mid or .midi).</string>
+    <string name="midi_error_format">Only Standard MIDI File Types 0 and 1 are supported. Type 2 patterns are not supported.</string>
+    <string name="midi_error_smpte">This file uses SMPTE timing. Export it from your DAW using musical (PPQ) timing instead.</string>
+    <string name="midi_error_mid_bar">A tempo or time signature changes partway through a bar. Chronal currently supports whole-bar sections only. Tempo ramps usually contain these changes too. Export a copy with step changes on bar lines; the file was not rounded or altered.</string>
+    <string name="midi_error_meter">Supported meters have 1–32 beats and a denominator of 2, 4, 8 or 16, using the standard MIDI mapping of eight notated 32nd notes per quarter note.</string>
+    <string name="midi_error_tempo">The tempo is outside the supported range: 1–1000 BPM in the meter’s note value. MIDI also cannot encode tempos slower than about 3.58 quarter notes per minute. Adjust the tempo or BPM offset and try again.</string>
+    <string name="midi_error_large">This MIDI file or tempo map is too large. Limits: 16 MiB, 256 MIDI tracks, 250,000 MIDI events, 2,048 sections and 100,000 metronome beats.</string>
+    <string name="midi_error_duration">The file has no positive duration. Export a MIDI track or region spanning the full song, with an end-of-track time after the last tempo change.</string>
+    <string name="midi_error_io">The file could not be read or written. Check access to the selected location and try again.</string>
 </resources>

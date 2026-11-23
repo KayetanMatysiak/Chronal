@@ -499,7 +499,7 @@ class Metronome(
             val roundedSamples = round(exactSamples).toLong()
             planRemainder = exactSamples - roundedSamples
             planNextSample += max(1L, roundedSamples)
-            planIndex++
+            planIndex = plan.nextBeatIndex(planIndex)
 
             if (planNextSample - frameStartSample > frameSize * 1024L) break
         }

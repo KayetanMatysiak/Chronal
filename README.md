@@ -18,6 +18,9 @@ Chronal is a metronome and tuner app for Android made for beginner and advanced 
 * Fullscreen mode for easy peripheral viewing
 * Seven custom sound packs (with more to come!)
 * Play audio files with custom tempos
+* Set the tempo directly with the Tap tempo button
+* Create tempo tracks and loop a selected range of sections for practice
+* Import and export MIDI tempo maps ([usage and limitations](docs/MIDI.md))
 
 ### Tuner
 * Transpose to any instrument
